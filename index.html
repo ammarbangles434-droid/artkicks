@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Art Kicks – Premium Sneaker Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0a0a0a;
+      color: #eaeaea;
+      scroll-behavior: smooth;
+    }
+    :root {
+      --red: #ef4444;
+      --red-dark: #dc2626;
+      --dark: #111111;
+      --card-bg: #1a1a1a;
+      --border: #2a2a2a;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(10,10,10,0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+    }
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .logo-img {
+      height: 45px;
+      width: auto;
+    }
+    .logo-text {
+      font-size: 1.5rem;
+      font-weight: 800;
+      text-decoration: none;
+      color: white;
+    }
+    .logo-text span { color: var(--red); }
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: #e0e0e0;
+      font-weight: 500;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--red); }
+    .menu-icon {
+      display: none;
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: var(--red);
+    }
+    .cart-icon {
+      position: relative;
+      margin-left: 15px;
+    }
+    .cart-count {
+      position: absolute;
+      top: -8px;
+      right: -12px;
+      background: var(--red);
+      color: white;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* Pages */
+    .page {
+      display: none;
+      padding: 60px 0;
+      min-height: 70vh;
+    }
+    .page.active-page { display: block; }
+    /* Hero (home) with dark background */
+    .hero {
+      background: linear-gradient(135deg, rgba(0,0,0,0.85), rgba(0,0,0,0.75)), url('https://i.postimg.cc/N0nfV6Jx/deepal-tamang-a-Mh-LQw-Gd2g-unsplash.jpg');
+      background-size: cover;
+      background-position: center;
+      border-radius: 32px;
+      padding: 80px 40px;
+      text-align: center;
+      margin-bottom: 60px;
+    }
+    .hero h1 { font-size: 3rem; margin-bottom: 16px; }
+    .hero h1 span { color: var(--red); }
+    .hero p { margin-bottom: 24px; font-size: 1.2rem; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 28px;
+      font-weight: 600;
+      border-radius: 40px;
+      transition: 0.3s;
+      text-decoration: none;
+      font-size: 1rem;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--red);
+      color: white;
+      box-shadow: 0 4px 12px rgba(239,68,68,0.3);
+    }
+    .btn-primary:hover {
+      background: var(--red-dark);
+      transform: translateY(-2px);
+    }
+    .btn-outline {
+      border: 2px solid var(--red);
+      background: transparent;
+      color: var(--red);
+    }
+    .btn-outline:hover {
+      background: var(--red);
+      color: white;
+    }
+    /* Product grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 32px;
+    }
+    .product-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      transition: 0.3s;
+      cursor: pointer;
+    }
+    .product-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--red);
+    }
+    .product-img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+    }
+    .product-info {
+      padding: 20px;
+    }
+    .product-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .product-price {
+      color: var(--red);
+      font-weight: 700;
+      font-size: 1.3rem;
+      margin: 10px 0;
+    }
+    .product-category {
+      font-size: 0.8rem;
+      color: #aaa;
+      margin-bottom: 12px;
+    }
+    /* Filters */
+    .filters-bar {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 28px;
+    }
+    .filter-group select, .filter-group input {
+      background: #2a2a2a;
+      border: 1px solid var(--border);
+      padding: 10px 15px;
+      border-radius: 30px;
+      color: white;
+    }
+    /* Single product */
+    .single-product {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+    .product-gallery {
+      flex: 1;
+    }
+    .product-gallery img {
+      width: 100%;
+      border-radius: 24px;
+    }
+    .product-details {
+      flex: 1;
+    }
+    .size-selector {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    .size-btn {
+      background: #2a2a2a;
+      padding: 8px 16px;
+      border-radius: 30px;
+      cursor: pointer;
+    }
+    .size-btn.selected {
+      background: var(--red);
+      color: white;
+    }
+    /* Cart */
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-total {
+      text-align: right;
+      font-size: 1.4rem;
+      margin-top: 20px;
+    }
+    /* Reviews */
+    .review {
+      background: var(--card-bg);
+      padding: 16px;
+      border-radius: 20px;
+      margin-bottom: 15px;
+    }
+    .stars { color: var(--red); }
+    /* Responsive */
+    @media (max-width: 900px) {
+      .nav-links {
+        position: fixed;
+        top: 75px;
+        left: -100%;
+        width: 70%;
+        height: 100vh;
+        background: #0a0a0a;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 30px;
+        transition: 0.3s;
+        border-right: 2px solid var(--red);
+        z-index: 99;
+      }
+      .nav-links.active { left: 0; }
+      .menu-icon { display: block; }
+      .hero h1 { font-size: 2rem; }
+    }
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s, transform 0.7s;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .footer {
+      background: #050505;
+      padding: 48px 0 24px;
+      text-align: center;
+      margin-top: 40px;
+    }
+    .whatsapp-float {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #25D366;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      z-index: 999;
+      text-decoration: none;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container nav-container">
+    <div class="logo-area" onclick="showPage('home')">
+      <img src="https://i.postimg.cc/T3561KTb/Chat-GPT-Image-May-4-2026-07-18-03-AM.png" class="logo-img" onerror="this.style.display='none'">
+      <div class="logo-text">Art<span>Kicks</span></div>
+    </div>
+    <div class="menu-icon" id="menuIcon"><i class="fas fa-bars"></i></div>
+    <ul class="nav-links" id="navLinks">
+      <li><a onclick="showPage('home')">Home</a></li>
+      <li><a onclick="showPage('shop')">Shop</a></li>
+      <li><a onclick="showPage('about')">About</a></li>
+      <li><a onclick="showPage('contact')">Contact</a></li>
+      <li><a onclick="showPage('blog')">Blog</a></li>
+      <li><a onclick="showPage('account')">Account</a></li>
+      <li class="cart-icon" onclick="showPage('cart')"><i class="fas fa-shopping-cart"></i><span id="cartCount" class="cart-count">0</span></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="homePage" class="page active-page">
+  <div class="container">
+    <div class="hero fade-up">
+      <h1>Step Up Your <span>Style</span></h1>
+      <p>Authenticity Guaranteed • Buy | Sell | Trade • Queenstown, NZ</p>
+      <button class="btn btn-primary" onclick="showPage('shop')">Shop Now →</button>
+    </div>
+    <h2>🔥 Featured Kicks</h2>
+    <div class="products-grid" id="featuredGrid"></div>
+    <h2 style="margin-top:60px;">👟 Categories</h2>
+    <div style="display:flex; gap:20px; justify-content:center; flex-wrap:wrap; margin:30px 0;">
+      <button class="btn btn-outline" onclick="filterCategory('men')">Men</button>
+      <button class="btn btn-outline" onclick="filterCategory('women')">Women</button>
+      <button class="btn btn-outline" onclick="filterCategory('sports')">Sports</button>
+      <button class="btn btn-outline" onclick="filterCategory('all')">All</button>
+    </div>
+    <div class="products-grid" id="categoryGrid"></div>
+    <h2 style="margin-top:60px;">⭐ Customer Reviews</h2>
+    <div id="reviewsList"></div>
+  </div>
+</div>
+
+<!-- SHOP PAGE -->
+<div id="shopPage" class="page">
+  <div class="container">
+    <h2>All Sneakers</h2>
+    <div class="filters-bar">
+      <div class="filter-group"><select id="priceFilter"><option value="all">All Prices</option><option value="low">Under $150</option><option value="mid">$150-$300</option><option value="high">$300+</option></select></div>
+      <div class="filter-group"><select id="categoryFilter"><option value="all">All Categories</option><option value="men">Men</option><option value="women">Women</option><option value="sports">Sports</option></select></div>
+      <div class="filter-group"><select id="sizeFilter"><option value="all">All Sizes</option><option value="8">US 8</option><option value="9">US 9</option><option value="10">US 10</option><option value="11">US 11</option><option value="12">US 12</option></select></div>
+      <button class="btn btn-primary" onclick="applyFilters()">Filter</button>
+    </div>
+    <div class="products-grid" id="shopGrid"></div>
+  </div>
+</div>
+
+<!-- SINGLE PRODUCT PAGE (dynamic) -->
+<div id="singlePage" class="page">
+  <div class="container" id="singleProductContainer"></div>
+</div>
+
+<!-- CART PAGE -->
+<div id="cartPage" class="page">
+  <div class="container">
+    <h2>Your Cart</h2>
+    <div id="cartItemsList"></div>
+    <div class="cart-total" id="cartTotal"></div>
+    <button class="btn btn-primary" onclick="showPage('checkout')">Proceed to Checkout</button>
+  </div>
+</div>
+
+<!-- CHECKOUT PAGE -->
+<div id="checkoutPage" class="page">
+  <div class="container">
+    <h2>Checkout</h2>
+    <form id="checkoutForm">
+      <input type="text" placeholder="Full Name" id="fullName" required style="width:100%; padding:12px; margin:10px 0; background:#1a1a1a; border:1px solid #333; border-radius:12px; color:white;">
+      <input type="text" placeholder="Address" id="address" required style="width:100%; padding:12px; margin:10px 0; background:#1a1a1a; border:1px solid #333; border-radius:12px; color:white;">
+      <input type="tel" placeholder="Phone (WhatsApp)" id="phoneCheckout" required style="width:100%; padding:12px; margin:10px 0; background:#1a1a1a; border:1px solid #333; border-radius:12px; color:white;">
+      <select id="paymentMethod" style="width:100%; padding:12px; margin:10px 0; background:#1a1a1a; border:1px solid #333; border-radius:12px; color:white;">
+        <option>Cash on Delivery</option>
+        <option>Bank Transfer (WhatsApp)</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Place Order (WhatsApp)</button>
+    </form>
+  </div>
+</div>
+
+<!-- ABOUT PAGE -->
+<div id="aboutPage" class="page">
+  <div class="container">
+    <h2>About Art Kicks</h2>
+    <div style="background:#1a1a1a; padding:40px; border-radius:32px;">
+      <p>Art Kicks is your premium sneaker destination based in Queenstown, New Zealand. We specialize in authentic, high-quality footwear and streetwear. Our mission is to bring you the latest drops, rare collaborations, and classic silhouettes – all verified for authenticity. We buy, sell, and trade, ensuring every sneaker head finds their perfect pair.</p>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT PAGE -->
+<div id="contactPage" class="page">
+  <div class="container">
+    <h2>Contact Us</h2>
+    <div style="display:flex; gap:40px; flex-wrap:wrap;">
+      <div style="flex:1"><iframe width="100%" height="300" style="border-radius:24px;" src="https://maps.google.com/?q=Queenstown+New+Zealand&output=embed"></iframe></div>
+      <div style="flex:1">
+        <p><i class="fab fa-whatsapp"></i> <a href="https://wa.me/642125535536" style="color:var(--red);">+64 21 255 35536</a></p>
+        <p><i class="fas fa-envelope"></i> <a href="mailto:arthurmckaylund@gmail.com" style="color:var(--red);">arthurmckaylund@gmail.com</a></p>
+        <p><i class="fab fa-instagram"></i> <a href="https://www.instagram.com/artskicks_12" target="_blank" style="color:var(--red);">@artskicks_12</a></p>
+        <p>📍 Queenstown, New Zealand</p>
+        <form id="contactForm">
+          <input type="text" placeholder="Your Name" style="width:100%; padding:12px; margin:10px 0; background:#1a1a1a; border-radius:12px; color:white;">
+          <input type="email" placeholder="Email" style="width:100%; padding:12px; margin:10px 0; background:#1a1a1a; border-radius:12px; color:white;">
+          <textarea placeholder="Message" rows="4" style="width:100%; padding:12px; background:#1a1a1a; border-radius:12px; color:white;"></textarea>
+          <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BLOG PAGE -->
+<div id="blogPage" class="page">
+  <div class="container">
+    <h2>Sneaker Blog</h2>
+    <div class="products-grid">
+      <div class="product-card"><div class="product-info"><h3>How to Spot Fake Yeezys</h3><p>Learn the key details to verify authenticity.</p><button class="btn btn-outline" onclick="showPage('contact')">Read More</button></div></div>
+      <div class="product-card"><div class="product-info"><h3>Top 5 Sneakers for 2026</h3><p>The hottest releases you need to cop.</p><button class="btn btn-outline" onclick="showPage('contact')">Read More</button></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ACCOUNT PAGE -->
+<div id="accountPage" class="page">
+  <div class="container">
+    <h2>My Account</h2>
+    <div id="authSection">
+      <input type="text" id="loginEmail" placeholder="Email" style="padding:12px; margin:10px; background:#1a1a1a; border-radius:12px; color:white;">
+      <input type="password" id="loginPass" placeholder="Password" style="padding:12px; margin:10px; background:#1a1a1a; border-radius:12px; color:white;">
+      <button class="btn btn-primary" onclick="login()">Login</button>
+      <button class="btn btn-outline" onclick="signup()">Sign Up</button>
+    </div>
+    <div id="orderHistory" style="margin-top:20px;"></div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <p>© 2026 Art Kicks – Premium Sneakers | Queenstown, NZ</p>
+  </div>
+</footer>
+
+<a href="https://wa.me/642125535536?text=Hello%20Art%20Kicks!%20I%20have%20a%20question." class="whatsapp-float" target="_blank"><i class="fab fa-whatsapp"></i></a>
+
+<script>
+  // ---------- PRODUCT DATABASE ----------
+  const products = [
+    { id: 1, name: "Nike Air Max 90", price: 120, category: "men", size: [9,10,11], img: "https://i.postimg.cc/G20H70my/Whats-App-Image-2026-05-04-at-6-52-19-AM.jpg", description: "Classic comfort, timeless style." },
+    { id: 2, name: "Adidas Yeezy 350", price: 230, category: "men", size: [8,9,10], img: "https://i.postimg.cc/Kjx7W38N/Whats-App-Image-2026-05-04-at-6-57-47-AM.jpg", description: "Ultra boost, authentic." },
+    { id: 3, name: "Nike Dunk Low", price: 110, category: "women", size: [7,8,9], img: "https://i.postimg.cc/J0M3FHzB/Whats-App-Image-2026-05-04-at-6-57-48-AM.jpg", description: "Streetwear essential." },
+    { id: 4, name: "New Balance 550", price: 120, category: "men", size: [12], img: "https://i.postimg.cc/CMcJ2JbG/New-balance-550-sea-salt-Size-12-120-damage-box-sold-The-shoes-are-brand-new-Dm-to-purchase.jpg", description: "Damage box, brand new shoes." },
+    { id: 5, name: "Puma MB.02", price: 230, category: "sports", size: [11,11.5], img: "https://i.postimg.cc/mgySQwZ9/Puma-mb-02-Rick-and-Morty-adventures-Size-11-5-230-These-shoes-are-in-brand-new-condition-Dm.jpg", description: "Rick & Morty edition." },
+    { id: 6, name: "Jordan 1 Retro", price: 180, category: "men", size: [10,11], img: "https://i.postimg.cc/9MGt1YCr/Whats-App-Image-2026-05-04-at-6-57-50-AM.jpg", description: "High top iconic." }
+  ];
+  // Featured (first 4)
+  const featured = products.slice(0,4);
+  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+  let currentUser = localStorage.getItem('currentUser') || null;
+  let currentSize = null;
+  let currentProduct = null;
+
+  function updateCartUI() {
+    document.getElementById('cartCount').innerText = cart.reduce((a,b)=>a+b.qty,0);
+    localStorage.setItem('cart', JSON.stringify(cart));
+    if(document.getElementById('cartItemsList')) renderCart();
+  }
+
+  function addToCart(product, size, qty=1) {
+    let existing = cart.find(i => i.id === product.id && i.size === size);
+    if(existing) existing.qty += qty;
+    else cart.push({...product, size, qty});
+    updateCartUI();
+    showPage('cart');
+  }
+
+  function renderCart() {
+    let container = document.getElementById('cartItemsList');
+    if(!container) return;
+    if(cart.length===0) { container.innerHTML = "<p>Cart is empty</p>"; document.getElementById('cartTotal').innerHTML=""; return; }
+    let html = "";
+    let total = 0;
+    cart.forEach((item,idx) => {
+      total += item.price * item.qty;
+      html += `<div class="cart-item"><div><strong>${item.name}</strong> (Size ${item.size})<br>$${item.price} x ${item.qty}</div><div><button class="btn btn-outline" onclick="removeFromCart(${idx})">Remove</button></div></div>`;
+    });
+    container.innerHTML = html;
+    document.getElementById('cartTotal').innerHTML = `Total: $${total}`;
+  }
+  function removeFromCart(idx) { cart.splice(idx,1); updateCartUI(); renderCart(); }
+
+  function renderProducts(containerId, productList) {
+    let container = document.getElementById(containerId);
+    if(!container) return;
+    container.innerHTML = "";
+    productList.forEach(p => {
+      let card = `<div class="product-card fade-up" onclick="viewProduct(${p.id})"><img src="${p.img}" class="product-img"><div class="product-info"><div class="product-title">${p.name}</div><div class="product-price">$${p.price}</div><div class="product-category">${p.category}</div></div></div>`;
+      container.innerHTML += card;
+    });
+  }
+
+  function viewProduct(id) {
+    currentProduct = products.find(p => p.id === id);
+    if(!currentProduct) return;
+    let container = document.getElementById('singleProductContainer');
+    container.innerHTML = `
+      <div class="single-product">
+        <div class="product-gallery"><img src="${currentProduct.img}"></div>
+        <div class="product-details">
+          <h2>${currentProduct.name}</h2>
+          <p class="product-price">$${currentProduct.price}</p>
+          <p>${currentProduct.description}</p>
+          <div class="size-selector">${currentProduct.size.map(sz => `<div class="size-btn" onclick="selectSize(${sz})">US ${sz}</div>`).join('')}</div>
+          <button class="btn btn-primary" onclick="addToCart(currentProduct, currentSize, 1)">Add to Cart</button>
+          <a href="https://wa.me/642125535536?text=I want to buy ${encodeURIComponent(currentProduct.name)}" target="_blank" class="btn btn-outline">Buy on WhatsApp</a>
+        </div>
+      </div>
+      <h3>Customer Reviews</h3>
+      <div class="review"><div class="stars">⭐⭐⭐⭐⭐</div><p>"Amazing quality, fast shipping!"</p></div>
+    `;
+    showPage('single');
+  }
+  function selectSize(sz) { currentSize = sz; document.querySelectorAll('.size-btn').forEach(btn => btn.classList.remove('selected')); event.target.classList.add('selected'); }
+
+  // Filters for shop
+  function applyFilters() {
+    let price = document.getElementById('priceFilter').value;
+    let category = document.getElementById('categoryFilter').value;
+    let size = document.getElementById('sizeFilter').value;
+    let filtered = [...products];
+    if(category !== 'all') filtered = filtered.filter(p => p.category === category);
+    if(size !== 'all') filtered = filtered.filter(p => p.size.includes(parseInt(size)));
+    if(price === 'low') filtered = filtered.filter(p => p.price < 150);
+    else if(price === 'mid') filtered = filtered.filter(p => p.price >=150 && p.price <=300);
+    else if(price === 'high') filtered = filtered.filter(p => p.price >300);
+    renderProducts('shopGrid', filtered);
+  }
+
+  function filterCategory(cat) {
+    let filtered = cat === 'all' ? products : products.filter(p => p.category === cat);
+    renderProducts('categoryGrid', filtered);
+  }
+
+  // Page navigation
+  function showPage(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+    document.getElementById(pageId+'Page').classList.add('active-page');
+    if(pageId === 'shop') applyFilters();
+    if(pageId === 'cart') renderCart();
+    if(pageId === 'home') {
+      renderProducts('featuredGrid', featured);
+      renderProducts('categoryGrid', products);
+      let reviewsDiv = document.getElementById('reviewsList');
+      reviewsDiv.innerHTML = `<div class="review"><div class="stars">⭐⭐⭐⭐⭐</div><p>"Best sneakers in Queenstown!" - Kiran R.</p></div>
+                              <div class="review"><div class="stars">⭐⭐⭐⭐⭐</div><p>"Authentic and fast delivery." - Ashley W.</p></div>`;
+    }
+    if(pageId === 'single' && currentProduct) viewProduct(currentProduct.id);
+    // Close mobile menu
+    document.getElementById('navLinks').classList.remove('active');
+  }
+  // Auth
+  function login() { alert("Demo: Logged in as guest"); localStorage.setItem('currentUser','guest'); showPage('account'); }
+  function signup() { alert("Demo account created"); localStorage.setItem('currentUser','guest'); showPage('account'); }
+
+  // Checkout order via WhatsApp
+  document.getElementById('checkoutForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let name = document.getElementById('fullName').value;
+    let addr = document.getElementById('address').value;
+    let phone = document.getElementById('phoneCheckout').value;
+    let payment = document.getElementById('paymentMethod').value;
+    let total = cart.reduce((a,b)=>a+b.price*b.qty,0);
+    let msg = `New Order from ${name}%0AAddress: ${addr}%0APhone: ${phone}%0APayment: ${payment}%0ATotal: $${total}%0AItems: ${cart.map(i=>`${i.name} (x${i.qty})`).join(', ')}`;
+    window.open(`https://wa.me/642125535536?text=${msg}`, '_blank');
+    cart = []; updateCartUI();
+    showPage('home');
+  });
+  // Contact form
+  document.getElementById('contactForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    alert("Message sent! We'll reply on WhatsApp.");
+    window.open(`https://wa.me/642125535536?text=Contact%20form%20message`, '_blank');
+  });
+  // Mobile menu
+  document.getElementById('menuIcon')?.addEventListener('click', () => document.getElementById('navLinks').classList.toggle('active'));
+  // Initial load
+  showPage('home');
+  updateCartUI();
+  window.applyFilters = applyFilters;
+  window.filterCategory = filterCategory;
+  window.viewProduct = viewProduct;
+  window.addToCart = addToCart;
+  window.removeFromCart = removeFromCart;
+  window.selectSize = selectSize;
+  window.showPage = showPage;
+  window.login = login;
+  window.signup = signup;
+</script>
+</body>
+</html>
